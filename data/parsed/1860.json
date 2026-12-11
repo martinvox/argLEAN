@@ -1,8 +1,8 @@
 {
   "year": 1860,
   "date": "1860-09-25",
-  "source_sha256": "53870aad9d31250c87f6145f7fdea369f2bc90052cc3792805a098b928b24caa",
   "provision_count": 111,
+  "source_sha256": "53870aad9d31250c87f6145f7fdea369f2bc90052cc3792805a098b928b24caa",
   "provisions": {
     "preambulo": "Nos, los representantes del pueblo de la Nación Argentina, reunidos en Congreso General Constituyente por voluntad y elección de las provincias que la componen, en cumplimiento de pactos preexistentes, con el objeto de constituir la unión nacional, afianzar la justicia, consolidar la paz interior, proveer a la defensa común, promover el bienestar general, y asegurar los beneficios de la libertad, para nosotros, para nuestra posteridad, y para todos los hombres del mundo que quieran habitar en el suelo argentino; invocando la protección de Dios, fuente de toda razón y justicia: ordenamos, decretamos y establecemos esta Constitución para la Nación Argentina.",
     "a1": "Artículo 1.- La Nación Argentina adopta para su gobierno la forma representativa republicana federal, según la establece la presente Constitución.",
@@ -114,6 +114,6 @@
     "a107": "Artículo 107.- Las provincias pueden celebrar tratados parciales para fines de administración de justicia de intereses económicos y trabajos de utilidad común, con conocimiento del Congreso federal; y promover su industria, la inmigración, la construcción de ferrocarriles, y canales navegables, la colonización de tierras de propiedad provincial, la introducción y establecimiento de nuevas industrias, la importación de capitales extranjeros y la exploración de sus ríos, por leyes protectoras de estos fines, y con sus recursos propios.",
     "a108": "Artículo 108.- Las provincias no ejercen el poder delegado a la Nación. No pueden celebrar tratados parciales de carácter político; ni expedir leyes sobre comercio, o navegación interior o exterior; ni establecer aduanas provinciales; ni acuñar moneda; ni establecer bancos con facultad de emitir billetes, sin autorización del Congreso federal; ni dictar los códigos civil, comercial, penal y de minería después que el Congreso los haya sancionado; ni dictar especialmente leyes sobre ciudadanía y naturalización, bancarrotas, falsificación de moneda o documentos del Estado; ni establecer derechos de tonelaje; ni armar buques de guerra o levantar ejércitos, salvo el caso de invasión exterior o de un peligro tan inminente que no admita dilación, dando luego cuenta al Gobierno federal; ni nombrar o recibir agentes extranjeros; ni admitir nuevas órdenes religiosas.",
     "a109": "Artículo 109.- Ninguna provincia puede declarar ni hacer la guerra a otra provincia. Sus quejas deben ser sometidas a la Corte suprema de justicia y dirimidas por ella. Sus hostilidades de hecho son actos de guerra civil, calificados de sedición o asonada, que el Gobierno federal debe sofocar y reprimir conforme a la ley.",
-    "a110": "Artículo 110.- Los gobernadores de provincias son agentes naturales del Gobierno federal para hacer cumplir la Constitución y las leyes de la Nación. Sala de sesiones de la Convención Nacional \"ad hoc\" en Santa Fe a 23 de septiembre de 1860. Carril - Vélez Sarsfield - Mármol - Elizalde - Seguí - Cáceres - Gorostiaga"
+    "a110": "Artículo 110.- Los gobernadores de provincias son agentes naturales del Gobierno federal para hacer cumplir la Constitución y las leyes de la Nación."
   }
 }

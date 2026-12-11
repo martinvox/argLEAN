@@ -1,77 +1,45 @@
 # argLEAN
 
-**[Leer en español](README.es.md)**
+[Leer en español](README.es.md) · [Sources, assumptions and tests](docs/INVARIANTS.md)
 
-A [Lean 4](https://lean-lang.org/) formalization of the **Constitución de la Nación Argentina**, replaying every constitutional reform from **1853 to 1994** byte-for-byte inside Lean's kernel.
+**The Argentine Constitution in Lean 4, 1853–1994.** Explore eight selected historical states, search the Spanish text, compare provisions and try the first-round election thresholds. The 1994 edition contains 148 entries covering the Preamble, Articles 1–129, Article 14 bis and 17 transitional provisions.
 
-Inspired by and adapted from [`maria-rcks/chiLEAN`](https://github.com/maria-rcks/chiLEAN) (`LeanCarta`) and `Leanvidhan`.
+Adapted from [chiLEAN](https://github.com/maria-rcks/chiLEAN) and [Leanvidhan](https://github.com/Kuberwastaken/leanvidhan). This is an unofficial research edition. It does not provide legal advice.
 
-> **Disclaimer:** `argLEAN` models the *constitutional text*, not Corte Suprema de Justicia de la Nación (CSJN) jurisprudence or statutory practice. It is not an official edition and does not constitute legal advice.
+## What we found
 
----
+- **Workers’ rights predate Article 14 bis.** The numbered provision first appears in the 1957 state. Article 37 in the 1949 transcription already recognizes the right to work.
+- **The ten-point boundary matters.** At exactly 45% of valid affirmative votes, the runner-up must be below 35% to satisfy the modeled first-round rule. At exactly 40%, the runner-up must be below 30%. See [Articles 97–98](https://www.argentina.gob.ar/normativa/nacional/ley-24430-804/texto) and the calculator under *Hallazgos*.
+- **Two export-duty cutoffs.** The reconstruction applies both 1866 deletions, in Articles 4 and 67(1).
+- **Voting thresholds.** Article 30 refers to members, Article 75(22) specifies total membership of each chamber, and Article 86 specifies members present. Lean checks the wording and rounded thresholds. The legal reading remains open.
+- **Transitional provisions.** Lean checks all 17 initial labels, including *Undécimo.*, and the 1996 deadline in DT 6. Later compliance and continuing legal effect require other evidence.
+- **Emergency powers and decrees.** These models assume repeatable periods or rejection by both chambers. Article 82 excludes tacit approval. The assumptions cannot be inferred from the arithmetic.
 
-## What is verified by Lean's kernel
+## What the checks cover
 
-- **Zero Mathlib, zero `sorry`, zero `native_decide`, zero custom axioms.** Every headline theorem is audited in [`Audit.lean`](Audit.lean) and depends only on Lean's standard axioms (`propext`, `Quot.sound`, or none at all).
-- **Full 1853–1994 historical replay (`ArgLean/Const/`):**
-  - **7 historical snapshots:** `1853` → `1860` → `1866` → `1898` → `1949` → `1956` *(de facto repeal restoring the pre-1949 text)* → `1957` → `1994` *(InfoLEG Ley 24.430)*.
-  - **148 provisions:** `Preámbulo`, `Art. 1`–`Art. 129`, `Art. 14 bis`, and `Disposiciones Transitorias 1ª`–`17ª`.
-  - **582 edits** across 6 generated modules, proved byte-for-byte via `decide +kernel` (`all_ok` and `all_accounted`).
-- **SHA-256 corpus integrity:** Every raw source file in `data/raw/` is pinned in [`data/MANIFEST.json`](data/MANIFEST.json) with its SHA-256 hash, byte count, encoding, and provenance tier (`official` for 1994 InfoLEG Ley 24.430; `secondary_wikisource` for pre-1994 historical snapshots) and checked by [`tools/verify_manifest.py`](tools/verify_manifest.py).
+Seven normalized files yield eight timeline states. The 1866 and 1898 texts are reconstructions. The modeled 1956 restoration reuses 1898. The project does not cover every historical change.
 
-## Kernel-checked findings (`ArgLean/Findings.lean`)
+The kernel checks **154 histories at all eight dates**, including absences. Six histories cover transitional provisions specific to 1949. The **596 edits** include changes in spelling, formatting and numbering. Equality is over normalized UTF-8 bytes. Python separately checks the six raw input hashes.
 
-Every constitutional quote in [`ArgLean/Findings.lean`](ArgLean/Findings.lean) is checked verbatim against the replayed text at compile time via the `cite` command (see [`docs/INVARIANTS.md`](docs/INVARIANTS.md) for the full specification):
+[Kernel mutation test](ArgLean/Mutation.lean) · [Findings](ArgLean/Findings.lean) · [Axiom audit](Audit.lean)
 
-1. **Unbounded *Estado de Sitio* (`Art. 23`, `Art. 75 inc. 29`, `Art. 99 inc. 16`):** *Ataque exterior* says `"por un término limitado"` with no cap on renewals, and *conmoción interior* (`Art. 75 inc. 29`) omits even `"término limitado"`. `estado_de_sitio_unbounded` proves total duration exceeds any finite bound `B`.
-2. **Art. 30 quorum ambiguity vs. Art. 75 inc. 22:** `Art. 30` requires two-thirds of `"sus miembros"` without specifying total vs. present members, whereas `Art. 75 inc. 22` explicitly specifies `"la totalidad de los miembros de cada Cámara"` (and lets Congress grant constitutional hierarchy to human rights treaties without a *Convención*). Concrete gaps proved in Lean: **48 vs. 25** votes in the Senate (72 seats, quorum 37) and **172 vs. 86** in Deputies (257 seats, quorum 129).
-3. **DNU silent persistence (`Art. 99 inc. 3`):** Prohibits executive legislation *"bajo pena de nulidad absoluta e insanable"*, then carves out *Decretos de Necesidad y Urgencia* with 10-day committee deadlines and no constitutional sunset if Congress never votes (`dnu_survives_silence`, `dnu_survives_single_rejection`).
-4. **Dead & unfulfilled 1994 *Disposiciones Transitorias* (`t1`–`t17`):** Proves the exact `13 + 1 + 3 = 17` split — 13 expired 1994–2001 transition clauses (including `t9`, written for the 1994 incumbent without naming him), 1 unfulfilled constitutional deadline (`t6`, federal *coparticipación* law due before the end of 1996), and 3 ongoing clauses (`t1`, `t2`, `t7`). Also catches the masculine `"Undécimo."` typo in the official InfoLEG 1994 text of `t11` (the other 16 are feminine).
-5. **Continuity & the 1949–1956–1957 branch (`Art. 14 bis`, `Art. 36`):** Proves `Art. 14 bis` was absent in 1853 and 1949 (`a14_bis_absent_1853`, `a14_bis_absent_1949`) and entered the Constitution in **1957**, alongside `Art. 36`'s 1994 anti-rupture clause.
+## Run locally
 
-## Repository layout
+With Python 3.9+, run `python3 site/build.py` and open `site/dist/index.html`. The reader works offline and uses Argentine Spanish.
 
-```text
-argLEAN/
-├── ArgLean/
-│   ├── Kernel/        # Base-256 text, AST, timeline replay, verbatim `cite`, search
-│   ├── Lang/          # Bill/amendment DSL, lint, test, statute helpers
-│   ├── Const/         # 6 generated modules (148 provisions, 582 edits)
-│   ├── Const.lean     # `all_ok` and `all_accounted` kernel proofs
-│   └── Findings.lean  # Kernel-checked quotes & formal theorems
-├── Audit.lean         # `#print axioms` verification of headline theorems
-├── data/
-│   ├── MANIFEST.json  # SHA-256 hashes, encodings & provenance tiers
-│   ├── raw/           # Raw source snapshots (InfoLEG + Wikisource)
-│   └── parsed/        # Normalized JSON snapshots (1853–1994)
-├── docs/INVARIANTS.md # Formal verification & provenance specification
-├── tools/
-│   ├── verify_manifest.py
-│   ├── parse_corpus.py
-│   ├── gen_lean.py
-│   └── audit.sh
-└── .github/workflows/ci.yml
-```
-
-## Quick start
-
-Requires Python 3 and [`elan`](https://github.com/leanprover/elan) (which automatically installs Lean `v4.36.0` from [`lean-toolchain`](lean-toolchain)).
+For full verification install [elan](https://github.com/leanprover/elan) and Node.js 18+. The project pins Lean 4.36.0.
 
 ```bash
-# 1. Verify raw corpus SHA-256 hashes
 python3 tools/verify_manifest.py
-
-# 2. (Optional) Regenerate ArgLean/Const/*.lean from data/parsed/*.json
+python3 -m unittest discover -s tools
+python3 tools/parse_corpus.py
 python3 tools/gen_lean.py
-
-# 3. Build and kernel-verify every provision and theorem
 lake build
-
-# 4. Run the mechanical audit (zero sorry/native_decide/custom axioms + Audit.lean)
 bash tools/audit.sh
+python3 site/build.py
+node tools/agree.mjs
 ```
 
-## License & attribution
+The last step compares every site state with Lean and tests 250 election cases. No Mathlib, `sorry`, `native_decide` or custom axioms.
 
-Licensed under the **Apache License 2.0** — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
-The `Kernel/` and `Lang/` architecture is adapted from [`chiLEAN`](https://github.com/maria-rcks/chiLEAN) (`LeanCarta`) and `Leanvidhan`.
+Code and proofs under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for attributions and font licenses.

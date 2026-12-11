@@ -3,16 +3,16 @@
 
 Replays every provision of the Constitución de la Nación Argentina across:
   1853 -> 1860 -> [1866] -> [1898] -> 1949 -> 1956 (repeal restoring pre-1949) -> 1957 -> 1994
-and emits byte-exact kernel proofs (`ok` and `accounted`) for every provision.
+and emits byte-exact kernel proofs (`ok`, `accounted`, and `snapshots`) for every provision.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
+from parse_corpus import timeline
+
 ROOT = Path(__file__).resolve().parent.parent
-PARSED_DIR = ROOT / "data" / "parsed"
 CONST_DIR = ROOT / "ArgLean" / "Const"
 
 
@@ -71,6 +71,8 @@ def art_id_str(key: str) -> str:
         return "14 bis"
     if key.startswith("a"):
         return key[1:]
+    if key.startswith("dt1949_"):
+        return "DT 1949 " + key.split("_")[1]
     if key.startswith("t"):
         return "DT " + key[1:]
     return key
@@ -83,6 +85,8 @@ def art_title(key: str) -> str:
         return "Artículo 14 bis"
     if key.startswith("a"):
         return f"Artículo {key[1:]}"
+    if key.startswith("dt1949_"):
+        return f"Disposición Transitoria de 1949, {key.split('_')[1]}ª"
     if key.startswith("t"):
         return f"Disposición Transitoria {key[1:]}ª"
     return key
@@ -92,6 +96,8 @@ def chapter_info(key: str) -> tuple[str, str]:
     """Return (module_name, chapter_label) for a provision key."""
     if key == "preambulo" or key == "a14_bis":
         return ("PrimeraParteCapI", "Primera Parte, Capítulo I: Declaraciones, Derechos y Garantías")
+    if key.startswith("dt1949_"):
+        return ("Transitorias1949", "Disposiciones Transitorias de 1949")
     if key.startswith("t"):
         return ("Transitorias", "Disposiciones Transitorias")
     if key.startswith("a"):
@@ -117,7 +123,9 @@ def sort_key(key: str) -> tuple[int, int, str]:
         return (1, int(key[1:]), "")
     if key.startswith("t"):
         return (2, int(key[1:]), "")
-    return (3, 0, key)
+    if key.startswith("dt1949_"):
+        return (3, int(key.split("_")[1]), "")
+    raise ValueError(key)
 
 
 MODULES = [
@@ -127,58 +135,28 @@ MODULES = [
     ("SegundaParteEjecutivo", "segundaParteEjecutivo"),
     ("SegundaParteJudicial", "segundaParteJudicial"),
     ("Transitorias", "transitorias"),
+    ("Transitorias1949", "transitorias1949"),
 ]
 
 
 def main() -> int:
     CONST_DIR.mkdir(parents=True, exist_ok=True)
-    for f in CONST_DIR.glob("*.lean"):
-        f.unlink()
-
-    # Load available parsed snapshots in chronological order
-    raw_snaps: dict[int, dict[str, str]] = {}
-    for p in sorted(PARSED_DIR.glob("*.json")):
-        d = json.loads(p.read_text(encoding="utf-8"))
-        raw_snaps[int(d["year"])] = d["provisions"]
-
-    # Build timeline: (day, lean_source, label, provisions_dict)
-    timeline: list[tuple[int, str, str, dict[str, str]]] = []
-    if 1853 in raw_snaps:
-        timeline.append((18530501, ".convencion 1853", "1853", raw_snaps[1853]))
-    if 1860 in raw_snaps:
-        timeline.append((18600925, ".convencion 1860", "1860", raw_snaps[1860]))
-    if 1866 in raw_snaps:
-        timeline.append((18660912, ".convencion 1866", "1866", raw_snaps[1866]))
-    if 1898 in raw_snaps:
-        timeline.append((18980315, ".convencion 1898", "1898", raw_snaps[1898]))
-
-    # Track the latest pre-1949 constitutional state for the 1956 repeal restoration
-    pre1949 = timeline[-1][3] if timeline else {}
-
-    if 1949 in raw_snaps:
-        timeline.append((19490311, ".convencion 1949", "1949", raw_snaps[1949]))
-        # 1956 proclamation repealed the 1949 Constitution and restored the 1853-1898 text
-        timeline.append((19560427, ".proclama 1956", "1956", pre1949))
-    if 1957 in raw_snaps:
-        timeline.append((19571024, ".convencion 1957", "1957", raw_snaps[1957]))
-    if 1994 in raw_snaps:
-        timeline.append((19940822, ".convencion 1994", "1994", raw_snaps[1994]))
-
-    all_keys = sorted(
-        {k for _, _, _, provs in timeline for k in provs.keys()},
-        key=sort_key,
-    )
+    states = timeline()
+    all_keys = sorted({k for state in states.values() for k in state["provisions"]}, key=sort_key)
 
     buckets: dict[str, list[tuple[str, str]]] = {m: [] for m, _ in MODULES}
     total_edits = 0
 
     for key in all_keys:
-        adopted = timeline[0][3].get(key)
+        adopted = states[1853]["provisions"].get(key)
         cur = adopted
         edits_lean: list[str] = []
 
-        for day, src_lean, label, provs in timeline[1:]:
-            nxt = provs.get(key)
+        for year, state in states.items():
+            label = str(year)
+            day = int(state["date"].replace("-", ""))
+            src_lean = ".proclama 1956" if year == 1956 else f".convencion {year}"
+            nxt = state["provisions"].get(key)
             if cur == nxt:
                 continue
             if cur is None and nxt is not None:
@@ -194,13 +172,20 @@ def main() -> int:
             cur = nxt
             total_edits += 1
 
-        today = cur
+        today = states[1994]["provisions"].get(key)
         mod_name, chap_label = chapter_info(key)
 
         adopted_s = f"some law!{lean_str(adopted)}" if adopted is not None else "none"
         today_s = f"some law!{lean_str(today)}" if today is not None else "none"
         edits_s = "[]" if not edits_lean else "[\n" + ",\n".join(edits_lean) + "\n  ]"
 
+        # Compare every prefix against independently supplied snapshot literals.
+        # Outer none means replay failed, distinct from a successful absence.
+        expected = []
+        for state in states.values():
+            text = state["provisions"].get(key)
+            expected.append("some none" if text is None else f"some (some law!{lean_str(text)})")
+        checks = ",\n    ".join(expected)
         defn = (
             f"def {key} : Article where\n"
             f"  id := {lean_str(art_id_str(key))}\n"
@@ -211,6 +196,7 @@ def main() -> int:
             f"  today := {today_s}\n\n"
             f"theorem {key}_ok : {key}.ok = true := by decide +kernel\n"
             f"theorem {key}_accounted : {key}.accounted = true := by decide +kernel\n"
+            f"theorem {key}_snapshots : {key}.snapshots = [\n    {checks}] := by decide +kernel\n"
         )
         buckets[mod_name].append((key, defn))
 
@@ -237,7 +223,7 @@ def main() -> int:
         "",
         "namespace ArgLean",
         "",
-        f"/-- All {len(all_keys)} provisions of the Constitución de la Nación Argentina (1853–1994). -/",
+        f"/-- All {len(all_keys)} provision histories of the Constitución de la Nación Argentina (1853–1994). -/",
         "def constitution : List Article :=",
         "  " + " ++ ".join(ln for _, ln in MODULES),
         "",
@@ -246,7 +232,7 @@ def main() -> int:
         "  simp only [constitution, " + ", ".join(ln for _, ln in MODULES) + ", List.cons_append, List.nil_append, List.all_cons, List.all_nil, Bool.and_true,",
         "    " + ", ".join(f"{k}_ok" for k in all_keys) + "]",
         "",
-        "/-- Every byte of today's 1994 text is traced back to 1853 or an exact reform edit. -/",
+        "/-- The recorded byte ranges reconstruct every final text. -/",
         "theorem all_accounted : constitution.all Article.accounted = true := by",
         "  simp only [constitution, " + ", ".join(ln for _, ln in MODULES) + ", List.cons_append, List.nil_append, List.all_cons, List.all_nil, Bool.and_true,",
         "    " + ", ".join(f"{k}_accounted" for k in all_keys) + "]",

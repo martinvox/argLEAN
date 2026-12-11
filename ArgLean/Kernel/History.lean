@@ -6,11 +6,11 @@ Each provision of the Argentine Constitution (*Constitución de la Nación
 Argentina*) is stored as its original 1853 text (`1853-05-01`, if it existed
 then), a chronological list of dated edits across constitutional conventions
 and proclamations (`1860`, `1866`, `1898`, `1949`, `1956` repeal, `1957`,
-`1994`), and its current official InfoLEG text (Ley 24.430, `1994-08-22`, or
+`1994`), and its normalized InfoLEG text (Ley 24.430, `1994-08-22`, or
 `none` if derogated).
 
 `Article.ok` replays every edit in Lean's kernel and verifies that the sequence
-leads byte-for-byte from the 1853 text to today's official edition.
+leads byte-for-byte from the 1853 text to the normalized final text.
 
 Days are `yyyymmdd` natural numbers (`18530501` .. `19940822`).
 -/
@@ -115,7 +115,7 @@ theorem sameText_eq {a b : Option Text} (h : sameText a b = true) : a = b := by
 
 namespace Article
 
-/-- 1853 text + every dated edit = today's official 1994 InfoLEG text (Ley 24.430). -/
+/-- 1853 text + every dated edit = normalized 1994 InfoLEG text (Ley 24.430). -/
 def ok (a : Article) : Bool :=
   match replay a.edits 0 a.adopted with
   | some t => sameText t a.today
@@ -134,6 +134,11 @@ def upTo (a : Article) (d : Day) : List Edit :=
 /-- The words of the article on day `d`, or `none` if it did not exist on that day. -/
 def on (a : Article) (d : Day) : Option Text :=
   (replay (a.upTo d) 0 a.adopted).getD none
+
+/-- All eight checkpoint results. 'some none' is absence. 'none' is replay failure. -/
+def snapshots (a : Article) : List (Option (Option Text)) :=
+  [commencement, reform1860, reform1866, reform1898, reform1949, repeal1956, reform1957, edition].map
+    (fun d => replay (a.upTo d) 0 a.adopted)
 
 /-- After the final edit, the article reads as it does today. -/
 theorem on_of_settled {a : Article} {d : Day} (h : a.ok = true) (hd : ∀ e ∈ a.edits, e.day ≤ d) :

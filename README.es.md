@@ -1,77 +1,45 @@
 # argLEAN
 
-**[Read in English](README.md)**
+[English](README.md) · [Fuentes, supuestos y pruebas](docs/INVARIANTS.md)
 
-Una formalización en [Lean 4](https://lean-lang.org/) de la **Constitución de la Nación Argentina**, que reproduce byte por byte cada reforma constitucional desde **1853 hasta 1994** dentro del kernel de Lean.
+**La Constitución de la Nación Argentina, de 1853 a 1994, en Lean 4.** Explorá ocho momentos de la historia constitucional, buscá una frase o compará cómo cambió un artículo. La edición de 1994 contiene 148 disposiciones, incluido el Preámbulo, los 129 artículos numerados, el 14 bis y las 17 disposiciones transitorias.
 
-Inspirado y adaptado de [`maria-rcks/chiLEAN`](https://github.com/maria-rcks/chiLEAN) (`LeanCarta`) y `Leanvidhan`.
+El proyecto adapta el trabajo de [chiLEAN](https://github.com/maria-rcks/chiLEAN) y [Leanvidhan](https://github.com/Kuberwastaken/leanvidhan). Es una edición de investigación sin carácter oficial. No constituye asesoramiento jurídico.
 
-> **Aviso:** `argLEAN` modela el *texto constitucional*, no la jurisprudencia de la Corte Suprema de Justicia de la Nación (CSJN) ni la práctica legal reglamentaria. No es una edición oficial ni constituye asesoramiento jurídico.
+## Qué encontramos
 
----
+- **Derechos laborales.** El número 14 bis aparece por primera vez en la versión de 1957. El artículo 37 de 1949 ya reconocía el derecho a trabajar.
+- **Primera vuelta.** Con el 45 % exacto de los votos afirmativos válidos, la segunda fórmula debe quedar por debajo del 35 %. Con el 40 % exacto, debe quedar por debajo del 30 %. Probá el cálculo en la sección Hallazgos. [Artículos 97 y 98](https://www.argentina.gob.ar/normativa/nacional/ley-24430-804/texto).
+- **Derechos de exportación.** El límite de 1866 figuraba en dos lugares. La reconstrucción incorpora las supresiones de los artículos 4 y 67, inciso 1.
+- **Mayorías.** El artículo 30 usa «sus miembros», el 75 inciso 22 especifica la totalidad de cada Cámara y el 86 habla de los presentes. El cálculo ilustra la diferencia entre denominadores. No decide cuál corresponde aplicar.
+- **Disposiciones transitorias.** Lean comprueba los 17 encabezados de 1994, incluido «Undécimo.», y el plazo de 1996 de la sexta. El texto por sí solo no permite determinar el cumplimiento posterior ni la vigencia de cada disposición.
+- **Estado de sitio y DNU.** Las conclusiones dependen de supuestos sobre la repetición de períodos y el rechazo por ambas Cámaras. El artículo 82 excluye la sanción tácita.
 
-## Qué verifica el kernel de Lean
+## Qué comprueba Lean
 
-- **Sin Mathlib, sin `sorry`, sin `native_decide` y sin axiomas personalizados.** Cada teorema principal se audita en [`Audit.lean`](Audit.lean) y depende únicamente de los axiomas estándar de Lean (`propext`, `Quot.sound`, o ninguno).
-- **Reproducción histórica completa 1853–1994 (`ArgLean/Const/`):**
-  - **7 hitos históricos:** `1853` → `1860` → `1866` → `1898` → `1949` → `1956` *(proclama de facto que deroga la reforma de 1949 y restablece el texto previo)* → `1957` → `1994` *(InfoLEG Ley 24.430)*.
-  - **148 disposiciones:** `Preámbulo`, `Art. 1`–`Art. 129`, `Art. 14 bis` y `Disposiciones Transitorias 1ª`–`17ª`.
-  - **582 ediciones** distribuidas en 6 módulos generados, verificadas byte por byte mediante `decide +kernel` (`all_ok` y `all_accounted`).
-- **Integridad del corpus por SHA-256:** Cada archivo fuente en `data/raw/` está fijado en [`data/MANIFEST.json`](data/MANIFEST.json) con su hash SHA-256, tamaño en bytes, codificación y nivel de procedencia (`official` para InfoLEG Ley 24.430 de 1994; `secondary_wikisource` para las fuentes históricas previas a 1994) y verificado por [`tools/verify_manifest.py`](tools/verify_manifest.py).
+Hay siete archivos de texto normalizado y ocho estados al incluir la restauración de 1956. Las versiones de 1866 y 1898 son reconstrucciones. El estado de 1956 reutiliza la de 1898. El corpus es selectivo y no cubre todas las modificaciones históricas.
 
-## Hallazgos verificados por el kernel (`ArgLean/Findings.lean`)
+El kernel verifica **154 historiales** en las ocho fechas, incluidas las ausencias. Seis corresponden a disposiciones transitorias exclusivas de 1949. Los **596 cambios** incluyen diferencias de redacción, formato, ortografía y numeración. Cada comparación se hace sobre bytes UTF-8 de textos normalizados. Python verifica por separado las huellas de los seis archivos fuente.
 
-Cada cita textual en [`ArgLean/Findings.lean`](ArgLean/Findings.lean) se comprueba byte por byte contra el texto reproducido en tiempo de compilación mediante el comando `cite` (ver [`docs/INVARIANTS.md`](docs/INVARIANTS.md) para la especificación completa):
+[Prueba de mutación](ArgLean/Mutation.lean) · [Hallazgos en Lean](ArgLean/Findings.lean) · [Auditoría de axiomas](Audit.lean)
 
-1. **Estado de sitio sin límite de renovaciones (`Art. 23`, `Art. 75 inc. 29`, `Art. 99 inc. 16`):** Para *ataque exterior* dice `"por un término limitado"` sin tope de renovaciones, y para *conmoción interior* (`Art. 75 inc. 29`) ni siquiera incluye `"término limitado"`. `estado_de_sitio_unbounded` demuestra que la duración acumulada supera cualquier cota finita `B`.
-2. **Ambigüedad de quórum en el Art. 30 vs. Art. 75 inc. 22:** El `Art. 30` exige dos terceras partes de `"sus miembros"` sin aclarar si son totales o presentes, mientras que el `Art. 75 inc. 22` exige expresamente `"la totalidad de los miembros de cada Cámara"` (y permite otorgar jerarquía constitucional a nuevos tratados de derechos humanos sin convocar a una *Convención*). Brechas demostradas en Lean: **48 vs. 25** votos en el Senado (72 bancas, quórum 37) y **172 vs. 86** en Diputados (257 bancas, quórum 129).
-3. **Persistencia silenciosa de los DNU (`Art. 99 inc. 3`):** Prohíbe legislar al Poder Ejecutivo *"bajo pena de nulidad absoluta e insanable"*, pero habilita los *Decretos de Necesidad y Urgencia* con plazos de 10 días para el Jefe de Gabinete y la Comisión Bicameral, sin caducidad constitucional si el Congreso nunca vota (`dnu_survives_silence`, `dnu_survives_single_rejection`).
-4. **Disposiciones Transitorias de 1994 vencidas e incumplidas (`t1`–`t17`):** Demuestra la partición exacta `13 + 1 + 3 = 17` — 13 cláusulas transitorias vencidas entre 1994 y 2001 (incluida la `t9`, redactada para el presidente en ejercicio en 1994 sin nombrarlo), 1 mandato constitucional incumplido (`t6`, ley de *coparticipación* federal antes de finalizar 1996) y 3 cláusulas vigentes (`t1`, `t2`, `t7`). También detecta la errata masculina `"Undécimo."` en el texto oficial de InfoLEG 1994 para la `t11` (las otras 16 están en femenino).
-5. **Continuidad y la rama 1949–1956–1957 (`Art. 14 bis`, `Art. 36`):** Demuestra que el `Art. 14 bis` no existía en 1853 ni en 1949 (`a14_bis_absent_1853`, `a14_bis_absent_1949`) y se incorporó en **1957**, junto con la cláusula de defensa del orden constitucional del `Art. 36` (1994).
+## Cómo usarlo
 
-## Estructura del repositorio
+Con Python 3.9 o posterior, ejecutá `python3 site/build.py` y abrí `site/dist/index.html`. El lector funciona sin conexión.
 
-```text
-argLEAN/
-├── ArgLean/
-│   ├── Kernel/        # Texto base-256, AST, línea de tiempo, `cite` literal, búsqueda
-│   ├── Lang/          # DSL de reformas, lint, tests y utilidades
-│   ├── Const/         # 6 módulos generados (148 disposiciones, 582 ediciones)
-│   ├── Const.lean     # Pruebas de kernel `all_ok` y `all_accounted`
-│   └── Findings.lean  # Citas verificadas y teoremas formales
-├── Audit.lean         # Verificación `#print axioms` de los teoremas principales
-├── data/
-│   ├── MANIFEST.json  # Hashes SHA-256, codificaciones y niveles de procedencia
-│   ├── raw/           # Fuentes crudas (InfoLEG + Wikisource)
-│   └── parsed/        # Snapshots JSON normalizados (1853–1994)
-├── docs/INVARIANTS.md # Especificación de invariantes y procedencia
-├── tools/
-│   ├── verify_manifest.py
-│   ├── parse_corpus.py
-│   ├── gen_lean.py
-│   └── audit.sh
-└── .github/workflows/ci.yml
-```
-
-## Inicio rápido
-
-Requiere Python 3 y [`elan`](https://github.com/leanprover/elan) (que instala automáticamente Lean `v4.36.0` desde [`lean-toolchain`](lean-toolchain)).
+Para reproducir las pruebas completas, instalá [elan](https://github.com/leanprover/elan) y Node.js 18 o posterior. El proyecto fija Lean en la versión 4.36.0. Desde la raíz del repositorio ejecutá lo siguiente.
 
 ```bash
-# 1. Verificar los hashes SHA-256 del corpus crudo
 python3 tools/verify_manifest.py
-
-# 2. (Opcional) Regenerar ArgLean/Const/*.lean desde data/parsed/*.json
+python3 -m unittest discover -s tools
+python3 tools/parse_corpus.py
 python3 tools/gen_lean.py
-
-# 3. Compilar y verificar en el kernel todas las disposiciones y teoremas
 lake build
-
-# 4. Ejecutar la auditoría mecánica (cero sorry/native_decide/axiomas + Audit.lean)
 bash tools/audit.sh
+python3 site/build.py
+node tools/agree.mjs
 ```
 
-## Licencia y atribución
+El último comando contrasta las ocho versiones del sitio con Lean y prueba 250 casos electorales. La compilación no usa Mathlib, `sorry`, `native_decide` ni axiomas propios.
 
-Licenciado bajo **Apache License 2.0** — ver [`LICENSE`](LICENSE) y [`NOTICE`](NOTICE).
-La arquitectura de `Kernel/` y `Lang/` está adaptada de [`chiLEAN`](https://github.com/maria-rcks/chiLEAN) (`LeanCarta`) y `Leanvidhan`.
+Código y pruebas bajo [Apache 2.0](LICENSE). Atribuciones y tipografías en [NOTICE](NOTICE).

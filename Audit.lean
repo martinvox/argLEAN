@@ -1,24 +1,22 @@
 import ArgLean
 
 /-!
-# Axiom audit for `ArgLean`
-
-Run via `lake env lean Audit.lean` (checked by `tools/audit.sh`).
-Every headline theorem must depend only on Lean's standard axioms
-(`propext`, `Classical.choice`, `Quot.sound`, or none at all).
+Audit the transitive dependencies of every theorem in the ArgLean namespace,
+including generated checkpoint proofs and theorems emitted by `cite`.
 -/
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut count : Nat := 0
+  for (name, info) in env.constants do
+    if (`ArgLean).isPrefixOf name && info.isTheorem then
+      count := count + 1
+      for ax in ← collectAxioms name do
+        unless allowed.contains ax do
+          throwError "{name} depends on unexpected axiom {ax}"
+  if count == 0 then throwError "No theorems found"
+  logInfo m!"Audited {count} theorems. Only Lean standard axioms allowed."
 
-#print axioms ArgLean.all_ok
-#print axioms ArgLean.all_accounted
-#print axioms ArgLean.Findings.estado_de_sitio_unbounded
-#print axioms ArgLean.Findings.present_quorum_strictly_lower
-#print axioms ArgLean.Findings.senate_art30_gap
-#print axioms ArgLean.Findings.deputies_art30_gap
-#print axioms ArgLean.Findings.dnu_survives_silence
-#print axioms ArgLean.Findings.dnu_survives_single_rejection
-#print axioms ArgLean.Findings.transitorias_partition
-#print axioms ArgLean.Findings.a14_bis_absent_1853
-#print axioms ArgLean.Findings.a14_bis_absent_1949
-#print axioms ArgLean.Findings.art36_anti_rupture
-#print axioms ArgLean.Findings.dt6_coparticipacion_1996
-#print axioms ArgLean.Findings.dt11_masculine_typo
+-- The linter must use the same identifier as the generated article.
+#guard ArgLean.namedArticles "artículos 14 bis y 15" == #[ArgLean.a14_bis.id, ArgLean.a15.id]
