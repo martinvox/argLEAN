@@ -1,0 +1,66 @@
+{
+  "1994_infoleg": {
+    "file": "data/raw/infoleg_1994.htm",
+    "source": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm",
+    "sha256": "b9d72e39fce3248bb5d098db54e98dc46be738b7464ab2752c02908f0a577fd8",
+    "bytes": 103438,
+    "encoding": "iso-8859-1",
+    "fetched_at": "2026-12-11T19:06:49Z",
+    "tier": "official",
+    "norm": "Ley 24.430"
+  },
+  "1853": {
+    "file": "data/raw/wikisource_1853.wikitext",
+    "source": "https://es.wikisource.org/wiki/Constituci%C3%B3n_de_la_Naci%C3%B3n_Argentina_%281853%29",
+    "revid": 1455120,
+    "timestamp": "2024-04-07T23:25:03Z",
+    "sha256": "fcdfff1a93aeef909e95053f0770e162a8ea05bb63d824df0d047227b4cd0ced",
+    "bytes": 48396,
+    "encoding": "utf-8",
+    "fetched_at": "2026-12-11T19:06:49Z",
+    "tier": "secondary_wikisource"
+  },
+  "1860": {
+    "file": "data/raw/wikisource_1860.wikitext",
+    "source": "https://es.wikisource.org/wiki/Constituci%C3%B3n_de_la_Naci%C3%B3n_Argentina_%281860%29",
+    "revid": 1455117,
+    "timestamp": "2024-04-07T23:15:34Z",
+    "sha256": "53870aad9d31250c87f6145f7fdea369f2bc90052cc3792805a098b928b24caa",
+    "bytes": 47316,
+    "encoding": "utf-8",
+    "fetched_at": "2026-12-11T19:06:49Z",
+    "tier": "secondary_wikisource"
+  },
+  "1866": {
+    "file": "data/raw/wikisource_1866_reform.html",
+    "source": "https://es.wikisource.org/wiki/Reforma_del_art%C3%ADculo_4%C2%B0_y_del_inciso_1%C2%B0_del_art%C3%ADculo_67_de_la_Constituci%C3%B3n_de_la_Rep%C3%BAblica_Argentina_%281866%29",
+    "revid": 1455132,
+    "encoding": "utf-8",
+    "fetched_at": "2026-12-11T19:06:49Z",
+    "tier": "secondary_wikisource",
+    "sha256": "0f45355ef45d2a2adbf6187a45295e8b34db405164335a3eed00e07f24dfba16",
+    "bytes": 15218
+  },
+  "1949": {
+    "file": "data/raw/wikisource_1949.wikitext",
+    "source": "https://es.wikisource.org/wiki/Constituci%C3%B3n_de_la_Naci%C3%B3n_Argentina_%281949%29",
+    "revid": 1322275,
+    "timestamp": "2023-05-07T14:25:44Z",
+    "sha256": "157e28433bbbfc566e31be6d0bfc325a4f64a617e14b9066f6bf589a97a2ad91",
+    "bytes": 66763,
+    "encoding": "utf-8",
+    "fetched_at": "2026-12-11T19:06:49Z",
+    "tier": "secondary_wikisource"
+  },
+  "1957": {
+    "file": "data/raw/wikisource_1957.wikitext",
+    "source": "https://es.wikisource.org/wiki/Constituci%C3%B3n_de_la_Naci%C3%B3n_Argentina_%281957%29",
+    "revid": 1554896,
+    "timestamp": "2025-06-03T21:02:39Z",
+    "sha256": "544322c882c8b264f9bd538b6f4fb10fc1e4473d2094e5851d09afff3b113b9f",
+    "bytes": 49761,
+    "encoding": "utf-8",
+    "fetched_at": "2026-12-11T19:06:49Z",
+    "tier": "secondary_wikisource"
+  }
+}

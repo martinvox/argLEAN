@@ -1,0 +1,34 @@
+ArgLean
+Copyright 2026 ArgLean Contributors
+
+This product includes software and formal proofs licensed under the
+Apache License, Version 2.0. See the LICENSE file for the full license text.
+
+-------------------------------------------------------------------------------
+Official Legal Text Attribution (Public Domain)
+-------------------------------------------------------------------------------
+
+Verbatim texts of the Constitución de la Nación Argentina (1853 through the
+1994 reform, Ley 24.430) are sourced from public-domain Argentine legislative
+publications and historical transcriptions recorded with SHA-256 hashes in
+data/MANIFEST.json:
+
+  - Ley 24.430 (Texto ordenado de la Constitución Nacional, 1994):
+    InfoLEG, Ministerio de Justicia de la Nación Argentina
+    https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm
+  - Historical constitutional editions (1853, 1860, 1866, 1898, 1949, 1957):
+    Pinned revisions recorded in data/MANIFEST.json.
+
+Official statutory and constitutional texts of the República Argentina belong
+to the public domain. ArgLean does not claim copyright over official Argentine
+legal texts and is not an official publication of the Argentine State.
+
+-------------------------------------------------------------------------------
+Architectural Attribution
+-------------------------------------------------------------------------------
+
+ArgLean's Lean 4 kernel (`ArgLean/Kernel/`) and DSL (`ArgLean/Lang/`) are
+adapted from chiLEAN / LeanCarta (https://github.com/maria-rcks/chiLEAN),
+licensed under the Apache License, Version 2.0, which in turn was modeled
+after Leanvidhan (https://github.com/Kuberwastaken/leanvidhan), licensed under
+the Apache License, Version 2.0.
