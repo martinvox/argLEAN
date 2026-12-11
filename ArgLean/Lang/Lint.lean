@@ -45,7 +45,7 @@ partial def namedArticles (s : String) : Array String := Id.run do
         let d := stripToken tok
         if d != "" && d.front.isDigit then
           if j + 1 < ws.size && ws[j + 1]!.toLower == "bis" then
-            out := out.push (d ++ "bis")
+            out := out.push (d ++ " bis")
             j := j + 2
           else
             out := out.push d
@@ -94,7 +94,7 @@ def lint (r : BillRecord) : CommandElabM (Array LintFinding) := do
   let mut out : Array LintFinding := #[]
   -- new words naming a missing article
   for (_, k, o, w) in r.steps do
-    let id := (k.toString.drop 1).toString
+    let id := (k.toString.drop 1).toString.replace "_bis" " bis"
     for n in namedArticles w do
       unless alive n || (namedArticles o).contains n do
         out := out.push (.dangling id s!"artículo {n}")
@@ -114,7 +114,7 @@ def lint (r : BillRecord) : CommandElabM (Array LintFinding) := do
             out := out.push (.leftBehind c snippet id)
   -- duplicate numbered paragraph ("1°.-", "2°.-", etc.)
   for (_, k, _, w) in r.steps do
-    let id := (k.toString.drop 1).toString
+    let id := (k.toString.drop 1).toString.replace "_bis" " bis"
     let trimmed := w.trimAsciiStart.toString
     let d := stripToken trimmed
     let m1 := d ++ "°.-"

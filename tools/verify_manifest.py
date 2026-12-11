@@ -10,6 +10,11 @@ MANIFEST = ROOT / "data" / "MANIFEST.json"
 
 def main() -> int:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    paths = [entry["file"] for entry in data.values()]
+    actual = {str(p.relative_to(ROOT)) for p in (ROOT / "data/raw").rglob("*") if p.is_file()}
+    if set(paths) != actual or len(paths) != len(actual):
+        print("FAIL: manifest must list every raw input exactly once")
+        return 1
     fail = 0
     for key, entry in data.items():
         path = ROOT / entry["file"]
@@ -22,7 +27,7 @@ def main() -> int:
         if sha != entry["sha256"]:
             print(f"FAIL [{key}]: sha256 mismatch ({sha} != {entry['sha256']})")
             fail = 1
-        elif "bytes" in entry and len(raw) != entry["bytes"]:
+        elif len(raw) != entry["bytes"]:
             print(f"FAIL [{key}]: byte length mismatch ({len(raw)} != {entry['bytes']})")
             fail = 1
         else:

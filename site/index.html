@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2d0606">
+<title>Constitución de la Nación Argentina · argLEAN</title>
+<style>{{STYLE}}</style>
+<!-- {{LICENSES}} -->
+</head>
+<body>
+<header>
+  <div class="top wrap">
+    <a class="brand" href="#" aria-label="argLEAN, inicio">arg<span>LEAN</span></a>
+    <a class="repo" href="https://github.com/martinvox/argLEAN" target="_blank" rel="noopener">Ver en GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="banner">
+    <div class="wrap hero">
+      <div class="intro">
+        <div class="kicker">Edición histórica <i></i> 1853 – 1994</div>
+        <h1>Constitución de la<br>Nación Argentina</h1>
+      </div>
+      {{SUN}}
+    </div>
+  </div>
+</header>
+<nav aria-label="Secciones">
+  <div class="wrap tabs">
+    <button class="tab active" data-tab="browse" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Texto<span> constitucional</span></button>
+    <button class="tab" data-tab="compare"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/></svg>Comparar<span> versiones</span></button>
+    <button class="tab" data-tab="findings"><svg viewBox="0 0 24 24"><path d="M12 3v17m-6 1h12M3 7l9-2 9 2M5 7l-4 8q4 4 8 0L5 7Zm14 0-4 8q4 4 8 0l-4-8Z"/></svg>Hallazgos</button>
+    <button class="tab" data-tab="manifest"><svg viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8m-8 4h6"/></svg>Fuentes</button>
+  </div>
+</nav>
+<main class="wrap">
+  <section id="tab-browse" aria-label="Texto constitucional">
+    <aside>
+      <label for="browse-year">Versión de la Constitución</label>
+      <select id="browse-year" aria-label="Versión de la Constitución"></select>
+      <div class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="browse-q" type="search" aria-label="Buscar por artículo o palabra" placeholder="Buscá un artículo o palabra"></div>
+      <div id="browse-count" class="small" aria-live="polite"></div>
+      <div id="toc" aria-label="Índice de disposiciones"></div>
+      <select id="quick" aria-label="Ir a una disposición"></select>
+    </aside>
+    <div class="reading">
+      <div class="tools">
+        <span id="edition"></span>
+        <div class="sizes"><button id="smaller" aria-label="Achicar la letra">A−</button><button id="larger" aria-label="Agrandar la letra">A+</button></div>
+      </div>
+      <div id="browse-list"></div>
+    </div>
+  </section>
+  <section id="tab-compare" hidden>
+    <h2>Compará dos versiones</h2>
+    <p>Elegí una disposición y dos años. Al cambiar la numeración, un mismo número puede tratar temas distintos.</p>
+    <div class="controls">
+      <label>Disposición<select id="cmp-prov"></select></label>
+      <label>Primera versión<select id="cmp-a"></select></label>
+      <label>Segunda versión<select id="cmp-b"></select></label>
+    </div>
+    <div class="columns">
+      <article><h3 id="cmp-title-a"></h3><p id="cmp-text-a"></p></article>
+      <article><h3 id="cmp-title-b"></h3><p id="cmp-text-b"></p></article>
+    </div>
+  </section>
+  <section id="tab-findings" hidden>
+    <h2>Hallazgos</h2>
+    <p>Lean comprueba citas y cálculos. En cada modelo, las conclusiones dependen de los supuestos que se indican.</p>
+    <div id="findings"></div>
+    <div id="calculator">
+      <h4>Probá con un recuento de votos</h4>
+      <div class="controls">
+        <label>Primera fórmula<input id="leader" inputmode="numeric" value="4500" maxlength="16"></label>
+        <label>Segunda fórmula<input id="second" inputmode="numeric" value="3500" maxlength="16"></label>
+        <label>Votos afirmativos válidos<input id="total" inputmode="numeric" value="10000" maxlength="16"></label>
+      </div>
+      <output id="result" aria-live="polite"></output>
+      <div class="small">El total incluye todas las fórmulas y excluye los votos en blanco y nulos. Probá subir la primera fórmula a 4501 sin cambiar el total.</div>
+    </div>
+  </section>
+  <section id="tab-manifest" hidden>
+    <h2>Fuentes y verificación</h2>
+    <p id="stats"></p>
+    <p>El texto de 1994 proviene de InfoLEG. Para las versiones anteriores usamos transcripciones de Wikisource. Cada huella SHA-256 permite comprobar si el archivo original cambió. La verificación en Lean se hace sobre el texto extraído y normalizado.</p>
+    <h3>¿Cómo reconstruimos las versiones?</h3>
+    <p>En 1866 aplicamos dos supresiones al texto de 1860. Para 1898 tomamos los artículos 37 y 87 de la versión de 1957. Para representar la proclamación de 1956 volvimos a la reconstrucción de 1898. No incluimos todas las modificaciones históricas.</p>
+    <div id="sources"></div>
+  </section>
+</main>
+<footer class="wrap">argLEAN · Edición de investigación sin carácter oficial. Las interpretaciones no constituyen asesoramiento jurídico.</footer>
+<script type="module">
+{{ELECTION}}
+const DATA = {{DATA}};
+{{READER}}
+</script>
+</body></html>

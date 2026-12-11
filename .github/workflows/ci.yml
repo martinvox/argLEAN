@@ -22,6 +22,14 @@ jobs:
       - name: Verify corpus manifest SHA-256
         run: python3 tools/verify_manifest.py
 
+      - name: Test and reproduce the parsed corpus and generated proofs
+        run: |
+          python3 -m unittest discover -s tools
+          python3 tools/parse_corpus.py
+          python3 tools/gen_lean.py
+          git diff --exit-code -- data/parsed ArgLean/Const ArgLean/Const.lean
+          test -z "$(git ls-files --others --exclude-standard -- data/parsed ArgLean/Const)"
+
       - name: Install pinned elan (v4.5.0) with SHA-256 verification
         env:
           ELAN_URL: https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
@@ -41,12 +49,11 @@ jobs:
       - name: Run mechanical kernel & axiom audit
         run: bash tools/audit.sh
 
-      - name: Verify JS engine agrees with Lean
-        if: hashFiles('tools/agree.mjs') != ''
-        run: node tools/agree.mjs
-
       - name: Build static site
         run: python3 site/build.py
+
+      - name: Compare site payload and election examples with Lean
+        run: node tools/agree.mjs
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

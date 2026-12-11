@@ -4,7 +4,7 @@
     "source": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/804/norma.htm",
     "sha256": "b9d72e39fce3248bb5d098db54e98dc46be738b7464ab2752c02908f0a577fd8",
     "bytes": 103438,
-    "encoding": "iso-8859-1",
+    "encoding": "windows-1252",
     "fetched_at": "2026-12-11T19:06:49Z",
     "tier": "official",
     "norm": "Ley 24.430"
