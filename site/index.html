@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2d0606">
-<title>Constitución de la Nación Argentina · argLEAN</title>
+<title>argLEAN · Constitución de la Nación Argentina</title>
+<meta name="description" content="Explorá ocho versiones de la Constitución argentina, compará artículos y descubrí qué se puede demostrar con Lean 4.">
 <style>{{STYLE}}</style>
 <!-- {{LICENSES}} -->
 </head>
 <body>
 <header>
   <div class="top wrap">
-    <a class="brand" href="#" aria-label="argLEAN, inicio">arg<span>LEAN</span></a>
+    <a class="brand" href="#inicio" aria-label="argLEAN, inicio">arg<span>LEAN</span></a>
     <a class="repo" href="https://github.com/martinvox/argLEAN" target="_blank" rel="noopener">Ver en GitHub <span aria-hidden="true">↗</span></a>
   </div>
   <div class="banner">
@@ -26,14 +27,59 @@
 </header>
 <nav aria-label="Secciones">
   <div class="wrap tabs">
-    <button class="tab active" data-tab="browse" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Texto<span> constitucional</span></button>
-    <button class="tab" data-tab="compare"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/></svg>Comparar<span> versiones</span></button>
-    <button class="tab" data-tab="findings"><svg viewBox="0 0 24 24"><path d="M12 3v17m-6 1h12M3 7l9-2 9 2M5 7l-4 8q4 4 8 0L5 7Zm14 0-4 8q4 4 8 0l-4-8Z"/></svg>Hallazgos</button>
-    <button class="tab" data-tab="manifest"><svg viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8m-8 4h6"/></svg>Fuentes</button>
+    <a class="tab" href="#inicio"><svg viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg>Inicio</a>
+    <a class="tab" href="#hallazgos"><svg viewBox="0 0 24 24"><path d="M12 3v17m-6 1h12M3 7l9-2 9 2M5 7l-4 8q4 4 8 0L5 7Zm14 0-4 8q4 4 8 0l-4-8Z"/></svg>Hallazgos</a>
+    <a class="tab" href="#constitucion"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Constitución</a>
+    <a class="tab" href="#comparar"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/></svg>Comparar</a>
+    <a class="tab" href="#lean"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg>¿Por qué Lean?</a>
+    <a class="tab" href="#fuentes"><svg viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4zM14 3v6h6M8 13h8m-8 4h6"/></svg>Fuentes</a>
   </div>
 </nav>
 <main class="wrap">
-  <section id="tab-browse" aria-label="Texto constitucional">
+  <section id="tab-inicio">
+    <div class="welcome">
+      <div>
+        <h2>¿Qué pasa cuando convertimos la Constitución en código?</h2>
+        <p>Compará ocho versiones de la Constitución argentina. En argLEAN usamos <a href="#lean">Lean 4</a>, un lenguaje que verifica demostraciones matemáticas, para comprobar cómo cambió el texto y cuándo corresponde ir a balotaje.</p>
+        <div class="actions">
+          <a class="primary" href="#hallazgos">Explorar hallazgos <span aria-hidden="true">→</span></a>
+          <a class="secondary" href="#constitucion">Leer la Constitución</a>
+        </div>
+      </div>
+      <div class="spotlight">
+        <div class="kicker">Elección presidencial <i></i> Arts. 97 y 98</div>
+        <h3>¿Un voto puede evitar el balotaje?</h3>
+        <div class="tally">
+          <span>1.ª fórmula <strong id="demo-leader">45,00 %</strong></span>
+          <span>2.ª fórmula <strong>35,00 %</strong></span>
+          <span>Resultado <strong id="demo-result" aria-live="polite"></strong></span>
+        </div>
+        <div class="actions">
+          <button id="demo-vote"></button>
+          <a id="demo-link" href="#hallazgos/primera-vuelta">Abrir calculadora →</a>
+        </div>
+        <div class="small">El total se mantiene en 10.000 votos afirmativos válidos. Un voto cambia entre la primera y la tercera fórmula.</div>
+      </div>
+    </div>
+    <dl class="numbers">
+      <div><dt>Versiones históricas</dt><dd>{{VERSIONS}}</dd></div>
+      <div><dt>Cambios de texto</dt><dd>{{EDITS}}</dd></div>
+      <div><dt>Historiales verificados</dt><dd>{{HISTORIES}}</dd></div>
+      <div><dt>Años entre ediciones</dt><dd>{{SPAN}}</dd></div>
+    </dl>
+    <h2>Hallazgos</h2>
+    <ol id="questions"></ol>
+    <div class="origins">
+      <h2>De la India a la Argentina</h2>
+      <p>El proyecto chileno chiLEAN tomó como punto de partida el trabajo de Leanvidhan en la India. En argLEAN adaptamos ese código abierto para verificar el texto argentino en ocho fechas. Al probar qué pasaría si se atrasara un día cada cambio por separado, Lean detectó los <a href="https://github.com/martinvox/argLEAN/blob/main/ArgLean/Mutation.lean">596 casos</a>.</p>
+      <ol class="lineage" aria-label="Proyectos de código abierto">
+        <li>India <a href="https://github.com/Kuberwastaken/leanvidhan">Leanvidhan ↗</a></li>
+        <li>Chile <a href="https://github.com/maria-rcks/chiLEAN">chiLEAN ↗</a></li>
+        <li>Argentina <a href="https://github.com/martinvox/argLEAN">argLEAN ↗</a></li>
+      </ol>
+    </div>
+  </section>
+  <section id="tab-constitucion" aria-label="Texto constitucional" hidden>
     <aside>
       <label for="browse-year">Versión de la Constitución</label>
       <select id="browse-year" aria-label="Versión de la Constitución"></select>
@@ -50,7 +96,7 @@
       <div id="browse-list"></div>
     </div>
   </section>
-  <section id="tab-compare" hidden>
+  <section id="tab-comparar" hidden>
     <h2>Compará dos versiones</h2>
     <p>Elegí una disposición y dos años. Al cambiar la numeración, un mismo número puede tratar temas distintos.</p>
     <div class="controls">
@@ -58,14 +104,16 @@
       <label>Primera versión<select id="cmp-a"></select></label>
       <label>Segunda versión<select id="cmp-b"></select></label>
     </div>
+    <div class="actions" id="share-comparison"></div>
     <div class="columns">
       <article><h3 id="cmp-title-a"></h3><p id="cmp-text-a"></p></article>
       <article><h3 id="cmp-title-b"></h3><p id="cmp-text-b"></p></article>
     </div>
   </section>
-  <section id="tab-findings" hidden>
+  <section id="tab-hallazgos" hidden>
     <h2>Hallazgos</h2>
-    <p>Lean comprueba citas y cálculos. En cada modelo, las conclusiones dependen de los supuestos que se indican.</p>
+    <p id="all-findings">Cada pregunta distingue entre lo que dice el texto, lo que podemos demostrar y lo que depende de un supuesto. <a href="#lean">¿Cómo lo verifica Lean?</a></p>
+    <a id="back-findings" href="#hallazgos">← Todos los hallazgos</a>
     <div id="findings"></div>
     <div id="calculator">
       <h4>Probá con un recuento de votos</h4>
@@ -75,10 +123,40 @@
         <label>Votos afirmativos válidos<input id="total" inputmode="numeric" value="10000" maxlength="16"></label>
       </div>
       <output id="result" aria-live="polite"></output>
-      <div class="small">El total incluye todas las fórmulas y excluye los votos en blanco y nulos. Probá subir la primera fórmula a 4501 sin cambiar el total.</div>
+      <div class="small">El total incluye todas las fórmulas y excluye los votos en blanco y nulos.</div>
+      <a href="#lean" class="jump">Ver la regla y la demostración en Lean →</a>
     </div>
   </section>
-  <section id="tab-manifest" hidden>
+  <section id="tab-lean" hidden>
+    <h2>¿Por qué Lean?</h2>
+    <p>Una calculadora te dice qué pasa en una elección. ¿Cómo sabés si la misma conclusión vale para cualquier cantidad de votos?</p>
+    <p>Lean 4 es un lenguaje que permite escribir una demostración matemática y comprobar cada paso por computadora. En argLEAN lo usamos para verificar citas, reconstruir el texto en cada fecha y demostrar qué se deduce de una regla una vez que la expresamos en números.</p>
+    <h3>1. Qué dice la Constitución</h3>
+    <p>Según los <a href="#constitucion/1994/a97">artículos 97 y 98</a>, la primera fórmula gana si supera el 45 % de los votos afirmativos válidos. También gana si reúne al menos el 40 % y aventaja a la segunda por más de diez puntos porcentuales.</p>
+    <h3>2. Cómo escribimos la regla</h3>
+    <div class="rule">
+      <strong>Primera &gt; 45 %</strong><span>o</span>
+      <strong>Primera ≥ 40 % <em>y</em> ventaja &gt; 10 puntos</strong>
+    </div>
+    <p>El símbolo <b>&gt;</b> exige superar el valor. El símbolo <b>≥</b> permite igualarlo. Para evitar redondeos, hacemos la cuenta con votos enteros.</p>
+    <h3>3. Qué demuestra Lean</h3>
+    <p>Si la primera obtiene exactamente el 45 %, gana en primera vuelta si y solo si la segunda queda por debajo del 35 %. La demostración vale para cualquier total positivo de votos afirmativos válidos.</p>
+    <table>
+      <caption>Elegí un resultado para probarlo con 10.000 votos en la calculadora.</caption>
+      <thead><tr><th>Primera</th><th>Segunda</th><th>Resultado</th></tr></thead>
+      <tbody id="examples"></tbody>
+    </table>
+    <details class="proof">
+      <summary>Ver demostración en Lean</summary>
+      <p>La función <b>firstRound</b> expresa la regla. El teorema <b>exactly_45</b> prueba el caso del 45 % exacto. La doble flecha (↔) significa «si y solo si».</p>
+      <pre><code>{{PROOF}}</code></pre>
+      <a id="proof-source" target="_blank" rel="noopener">Ver el archivo en GitHub ↗</a>
+    </details>
+    <h3>¿Y si cambia una fecha?</h3>
+    <p>El artículo 14 bis aparece en la versión de 1957. Si alguien lo fechara un día más tarde, el texto de 1994 quedaría igual, pero la versión del 24 de octubre de 1957 ya no coincidiría. Lean verifica también las fechas intermedias. <a href="#comparar/1956/1957/a14_bis">Compará 1956 y 1957</a>.</p>
+    <p>Elegimos las fuentes y traducimos las reglas a fórmulas. La exactitud de las transcripciones y la interpretación jurídica requieren revisión humana. Consultá las <a href="#fuentes">fuentes y reconstrucciones</a> o <a href="https://github.com/martinvox/argLEAN/blob/main/README.es.md">reproducí las pruebas</a>.</p>
+  </section>
+  <section id="tab-fuentes" hidden>
     <h2>Fuentes y verificación</h2>
     <p id="stats"></p>
     <p>El texto de 1994 proviene de InfoLEG. Para las versiones anteriores usamos transcripciones de Wikisource. Cada huella SHA-256 permite comprobar si el archivo original cambió. La verificación en Lean se hace sobre el texto extraído y normalizado.</p>
